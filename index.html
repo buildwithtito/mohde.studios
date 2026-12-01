@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOHDE.STUDIOS — Video Production Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { pureBlack: '#000000', cardDark: '#0D0D0D', sage: '#7a1f24' },
+                    fontFamily: {
+                        anton: ['Anton', 'Impact', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body { background: #000; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+        .display-anton { font-family: 'Anton', Impact, sans-serif; letter-spacing: -0.015em; line-height: 0.9; }
+
+        /* Navbar Underline Sweep */
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; left: 0; bottom: -4px; width: 100%; height: 1.5px;
+            background: #B8D4C8; transform: scaleX(0); transform-origin: right;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+
+        /* Envelope-Masked Line Reveals */
+        .mask-wrap { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+        .mask-inner {
+            display: block; transform: translate3d(0, 115%, 0);
+            transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform;
+        }
+        .mask-inner.revealed, .in-view .mask-inner { transform: translate3d(0, 0%, 0); }
+
+        /* Spring Custom Cursor */
+        #cursor {
+            position: fixed; top: 0; left: 0; width: 14px; height: 14px; border-radius: 9999px;
+            background: #fff; pointer-events: none; z-index: 9999; transform: translate3d(-100px, -100px, 0);
+            mix-blend-mode: difference; display: flex; align-items: center; justify-content: center;
+            transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1), height 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s;
+        }
+        #cursor.active { width: 88px; height: 88px; background: #B8D4C8; mix-blend-mode: normal; box-shadow: 0 14px 32px rgba(0,0,0,0.75); }
+        #cursor-text {
+            opacity: 0; transform: rotate(-11deg) scale(0.75); transition: opacity 0.2s, transform 0.3s;
+            font-family: 'Anton', Impact, sans-serif; font-size: 13px; line-height: 1.05; color: #000; text-align: center;
+        }
+        #cursor.active #cursor-text { opacity: 1; transform: rotate(-11deg) scale(1); }
+        @media (hover: none), (pointer: coarse), (max-width: 767px) { #cursor { display: none !important; } }
+
+        /* Endless Testimonials Marquee */
+        .marquee-mask { mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+        @keyframes marqueeLeft { 0% { transform: translate3d(0%, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
+        .marquee-track { display: flex; width: max-content; animation: marqueeLeft 34s linear infinite; will-change: transform; }
+        .marquee-shell:hover .marquee-track { animation-play-state: paused; }
+         /* Conversational Step Slide-Up & Pill Selectors */
+        @keyframes stepUp {
+            0% { opacity: 0; transform: translate3d(0, 18px, 0); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        .step-anim { animation: stepUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .pill-opt {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: #000000;
+            color: #FFFFFF;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .pill-opt:hover { border-color: #B8D4C8; color: #B8D4C8; }
+        .pill-opt.is-picked {
+            background: #B8D4C8;
+            border-color: #B8D4C8;
+            color: #000000;
+            font-weight: 600;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            opacity: 0.75;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-pureBlack text-white antialiased selection:bg-sage selection:text-black">
+
+    <!-- Custom Spring Cursor -->
+    <div id="cursor" aria-hidden="true"><span id="cursor-text">VIEW<br>PROJECT</span></div>
+
+    <!-- Sticky 4-Link Navbar -->
+    <header class="sticky top-0 z-50 bg-pureBlack/90 backdrop-blur-md border-b border-white/15">
+        <nav class="max-w-[1440px] mx-auto px-6 sm:px-12 h-14 flex items-center justify-between">
+            <a href="#featured" onclick="goSection(event,'featured')" class="nav-link text-xs sm:text-[13px] font-medium uppercase tracking-[0.16em] text-white/90 hover:text-white">FEATURED</a>
+            <a href="#services" onclick="goSection(event,'services')" class="nav-link text-xs sm:text-[13px] font-medium uppercase tracking-[0.16em] text-white/90 hover:text-white">SERVICES</a>
+            <a href="#about" onclick="goSection(event,'about')" class="nav-link text-xs sm:text-[13px] font-medium uppercase tracking-[0.16em] text-white/90 hover:text-white">ABOUT</a>
+            <a href="#contact" onclick="goSection(event,'contact')" class="nav-link text-xs sm:text-[13px] font-medium uppercase tracking-[0.16em] text-white/90 hover:text-white">CONTACT</a>
+        </nav>
+    </header>
+
+    <!-- MAIN STUDIO VIEW -->
+    <main id="studio-view">
+
+        <!-- HERO SECTION -->
+        <section class="pt-8 sm:pt-12 pb-20 sm:pb-28 overflow-hidden">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+                <h1 class="display-anton uppercase text-white text-center select-none w-full" style="font-size: clamp(3.8rem, 15.8vw, 15.5rem);">
+                    <span class="mask-wrap"><span class="mask-inner hero-reveal" data-delay="60">MOHDE.STUDIOS</span></span>
+                </h1>
+
+                <div class="mt-4 sm:mt-6 text-center">
+                    <span class="mask-wrap">
+                        <span class="mask-inner hero-reveal text-[11px] sm:text-sm font-medium uppercase tracking-[0.28em] text-zinc-300" data-delay="180">
+                            VIDEO PRODUCTION STUDIO / BIRMINGHAM &amp; UK
+                        </span>
+                    </span>
+                </div>
+
+                <!-- 3 Studio Metrics -->
+                <div class="mt-8 sm:mt-10 max-w-3xl mx-auto grid grid-cols-3 divide-x divide-white/15 border-y border-white/15 py-4 sm:py-5">
+                    <div class="px-3 sm:px-6 text-center">
+                        <span class="mask-wrap"><span class="mask-inner hero-reveal display-anton uppercase text-3xl sm:text-5xl text-white" data-delay="260">5M<span class="text-sage">+</span></span></span>
+                        <span class="mask-wrap mt-1"><span class="mask-inner hero-reveal text-[9px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-400" data-delay="320">VIEWS GENERATED</span></span>
+                    </div>
+                    <div class="px-3 sm:px-6 text-center">
+                        <span class="mask-wrap"><span class="mask-inner hero-reveal display-anton uppercase text-3xl sm:text-5xl text-white" data-delay="340">100<span class="text-sage">+</span></span></span>
+                        <span class="mask-wrap mt-1"><span class="mask-inner hero-reveal text-[9px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-400" data-delay="400">PROJECTS DELIVERED</span></span>
+                    </div>
+                    <div class="px-3 sm:px-6 text-center">
+                        <span class="mask-wrap"><span class="mask-inner hero-reveal display-anton uppercase text-3xl sm:text-5xl text-white" data-delay="420">40<span class="text-sage">+</span></span></span>
+                        <span class="mask-wrap mt-1"><span class="mask-inner hero-reveal text-[9px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-400" data-delay="480">BRANDS &amp; EVENTS FILMED</span></span>
+                    </div>
+                </div>
+
+                <!-- Scroll-Blooming & Exaggerated Scaling 3-Reel Strip -->
+                <div id="hero-strip" style="opacity: 0.06; transform: translate3d(0, 42px, 0) scale(0.82);"
+                     class="mt-14 sm:mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-center will-change-transform">
+                    <div id="reel-0" onclick="openProject(0)" data-project="true"
+                         class="relative aspect-[9/16] rounded-2xl overflow-hidden bg-cardDark border border-white/15 cursor-pointer will-change-transform">
+                        <video autoplay muted loop playsinline preload="metadata"
+                               poster="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80"
+                               class="w-full h-full object-cover contrast-110">
+                            <source src="media/reel4.mp4" type="video/mp4">
+                        </video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none"></div>
+                        <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between pointer-events-none">
+                            <span class="display-anton uppercase text-2xl sm:text-3xl text-white">SEWN BY HAND</span>
+                            <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-sage">BRAND FILM</span>
+                        </div>
+                    </div>
+
+                    <div id="reel-1" onclick="openProject(2)" data-project="true"
+                         class="relative aspect-[9/16] rounded-2xl overflow-hidden bg-cardDark border border-white/20 cursor-pointer will-change-transform">
+                        <video autoplay muted loop playsinline preload="metadata"
+                               poster="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80"
+                               class="w-full h-full object-cover contrast-110">
+                            <source src="media/reel3.mp4" type="video/mp4">
+                        </video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none"></div>
+                        <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between pointer-events-none">
+                            <span class="display-anton uppercase text-2xl sm:text-3xl text-white">NAVY &amp; GOLD</span>
+                            <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-sage">AFTERMOVIE</span>
+                        </div>
+                    </div>
+
+                    <div id="reel-2" onclick="openProject(1)" data-project="true"
+                         class="relative aspect-[9/16] rounded-2xl overflow-hidden bg-cardDark border border-white/15 cursor-pointer will-change-transform">
+                        <video autoplay muted loop playsinline preload="metadata"
+                               poster="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=800&q=80"
+                               class="w-full h-full object-cover contrast-110">
+                            <source src="media/reel2.mp4" type="video/mp4">
+                        </video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/25 pointer-events-none"></div>
+                        <div class="absolute bottom-5 left-5 right-5 flex items-end justify-between pointer-events-none">
+                            <span class="display-anton uppercase text-2xl sm:text-3xl text-white">REFORMER DAYS</span>
+                            <span class="text-[10px] font-mono uppercase tracking-[0.16em] text-sage">COMMERCIAL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURED WORK (3x2 GRID) -->
+        <section id="featured" class="py-20 sm:py-28 px-6 sm:px-12 max-w-[1440px] mx-auto">
+            <div class="observe-mask text-center mb-12 sm:mb-16">
+                <h2 class="display-anton uppercase text-white" style="font-size: clamp(3.4rem, 8.2vw, 7.2rem);">
+                    <span class="mask-wrap"><span class="mask-inner">FEATURED</span></span>
+                </h2>
+            </div>
+            <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-12"></div>
+        </section>
+
+        <!-- SERVICES SECTION -->
+        <section id="services" class="py-20 sm:py-28 px-6 sm:px-12 max-w-5xl mx-auto">
+            <div class="observe-mask text-center mb-10 sm:mb-12">
+                <h2 class="display-anton uppercase text-white" style="font-size: clamp(3.4rem, 8.2vw, 7.2rem);">
+                    <span class="mask-wrap"><span class="mask-inner">SERVICES</span></span>
+                </h2>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <!-- Scroll-Scaling 4:5 Director Portrait -->
+                <div id="services-portrait" class="relative w-[250px] sm:w-[310px] aspect-[4/5] rounded-2xl overflow-hidden border border-white/20 bg-cardDark shadow-2xl will-change-transform">
+                    <img src="media/img1.png"
+                         onerror="this.onerror=null;this.src='https://placehold.co/640x800/0D0D0D/FFFFFF?text=DIR.+MOH';"
+                         alt="Moh — Director at Mohde.studios"
+                         class="w-full h-full object-cover grayscale contrast-125">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25"></div>
+                    <div class="absolute top-3.5 left-3.5 right-3.5 flex justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-white/80">
+                        <span>DIR. MOH</span><span class="text-sage">ON SET</span>
+                    </div>
+                </div>
+
+                <!-- 3-Row Centered Pyramid of Outlined Service Pills -->
+                <div class="-mt-10 sm:-mt-12 relative z-10 w-full flex flex-col items-center gap-3 sm:gap-3.5">
+                    <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3.5">
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">BRAND FILMS</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">COMMERCIALS</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">CREATIVE DIRECTION</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">EVENTS &amp; WEDDINGS</span>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3.5">
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">VIDEO EDITING</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">COLOUR GRADING</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">SOCIAL CAMPAIGNS</span>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2.5 sm:gap-3.5">
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">CONTENT PRODUCTION</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">POST-PRODUCTION</span>
+                        <span class="rounded-full border border-white/40 bg-pureBlack/95 px-5 sm:px-7 py-2.5 text-xs sm:text-sm font-medium uppercase tracking-[0.1em] hover:border-sage hover:bg-white hover:text-black transition-colors">STORYBOARDING</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT US SECTION -->
+        <section id="about" class="py-20 sm:py-28 px-6 sm:px-12 max-w-4xl mx-auto text-center">
+            <div class="observe-mask mb-10 sm:mb-12">
+                <h2 class="display-anton uppercase text-white" style="font-size: clamp(3.4rem, 8.2vw, 7.2rem);">
+                    <span class="mask-wrap"><span class="mask-inner">ABOUT US</span></span>
+                </h2>
+            </div>
+
+            <div class="observe-mask space-y-7 text-base sm:text-xl md:text-[21px] font-medium text-white/95 leading-[1.68]">
+                <span class="mask-wrap">
+                    <span class="mask-inner" style="transition-delay: 60ms;">
+                        Mohde.studios is a video production house founded by
+                        <a href="#mo-bolanle" onclick="openFounder(event)" class="text-sage italic underline underline-offset-4 hover:text-white transition-colors cursor-pointer">Mo in Birmingham</a>
+                        in 2024, built to craft films that feel deliberate, tactile, and impossible to scroll past.
+                    </span>
+                </span>
+                <span class="mask-wrap">
+                    <span class="mask-inner" style="transition-delay: 180ms;">
+                        We bridge <span class="italic text-sage">pre-production, cinematography, and post-production</span>
+                        under one roof &mdash; guiding every project from initial treatment and lighting setup through final edit, sound design, and cinema-grade colour.
+                    </span>
+                </span>
+                <span class="mask-wrap">
+                    <span class="mask-inner" style="transition-delay: 300ms;">
+                        Partnering with <span class="italic text-sage">ambitious brands, founders, and milestone events</span>
+                        across the UK, we turn raw concepts into high-retention visual storytelling that elevates how audiences remember your work.
+                    </span>
+                </span>
+            </div>
+        </section>
+
+        <!-- ENDLESS TESTIMONIALS MARQUEE -->
+        <section id="testimonials" class="py-20 sm:py-28 overflow-hidden">
+            <div class="observe-mask text-center px-6 sm:px-12 mb-12 sm:mb-14">
+                <h2 class="display-anton uppercase text-white" style="font-size: clamp(3.4rem, 8.2vw, 7.2rem);">
+                    <span class="mask-wrap"><span class="mask-inner">TESTIMONIALS</span></span>
+                </h2>
+            </div>
+            <div class="marquee-shell w-full relative">
+                <div class="marquee-mask w-full overflow-hidden">
+                    <div id="testimonials-track" class="marquee-track flex w-max"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="pt-20 sm:pt-28 pb-10 px-6 sm:px-12 max-w-[1440px] mx-auto">
+            <div class="text-center">
+                <div class="observe-mask">
+                    <h2 class="display-anton uppercase text-white" style="font-size: clamp(3.4rem, 8.2vw, 7.2rem);">
+                        <span class="mask-wrap"><span class="mask-inner">CONTACT</span></span>
+                    </h2>
+                </div>
+
+                <div class="observe-mask mt-10 sm:mt-14 max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-10 sm:gap-12">
+                    <div class="flex flex-col items-center">
+                        <span class="mask-wrap mb-2"><span class="mask-inner text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-400">EMAIL</span></span>
+                        <span class="mask-wrap">
+                            <button type="button" onclick="copyEmail()" class="mask-inner display-anton uppercase text-2xl sm:text-4xl lg:text-[42px] text-white hover:text-sage transition-colors cursor-pointer">
+                                HELLO@MOHDESTUDIOS.CO.UK
+                            </button>
+                        </span>
+                        <span id="copy-toast" class="mt-2 text-[11px] font-mono uppercase tracking-[0.18em] text-sage opacity-0 transition-opacity">COPIED TO CLIPBOARD</span>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <span class="mask-wrap mb-2"><span class="mask-inner text-[11px] font-mono uppercase tracking-[0.24em] text-zinc-400">BOOKING &amp; SOCIAL</span></span>
+                        <span class="mask-wrap">
+                            <button type="button" onclick="openEnquiry()" class="mask-inner display-anton uppercase text-2xl sm:text-4xl lg:text-[42px] text-white hover:text-sage transition-colors cursor-pointer">
+                                START A PROJECT &rarr;
+                            </button>
+                        </span>
+                        <span class="mask-wrap mt-2">
+                            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="mask-inner text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-400 hover:text-white transition-colors">
+                                INSTAGRAM @MOHDE.STUDIOS
+                            </a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4-Column Bottom Still Strip -->
+            <div class="mt-16 sm:mt-20 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="aspect-square rounded-2xl overflow-hidden border border-white/15 bg-cardDark">
+                    <img src="media/moh.jpg" onerror="this.onerror=null;this.src='https://placehold.co/600x600/0D0D0D/FFFFFF?text=EDIT+SUITE';" alt="Editing suite" class="w-full h-full object-cover grayscale contrast-125 hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="aspect-square rounded-2xl overflow-hidden border border-white/15 bg-cardDark">
+                    <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=700&q=80" onerror="this.onerror=null;this.src='https://placehold.co/600x600/0D0D0D/FFFFFF?text=CINEMA+RIG';" alt="Camera setup" class="w-full h-full object-cover grayscale contrast-125 hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="aspect-square rounded-2xl overflow-hidden border border-white/15 bg-cardDark">
+                    <img src="media/img1.png" onerror="this.onerror=null;this.src='https://placehold.co/600x600/0D0D0D/FFFFFF?text=ON+SET';" alt="On set" class="w-full h-full object-cover grayscale contrast-125 hover:scale-105 transition-transform duration-700">
+                </div>
+                <div class="aspect-square rounded-2xl overflow-hidden border border-white/15 bg-cardDark">
+                    <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=700&q=80" onerror="this.onerror=null;this.src='https://placehold.co/600x600/0D0D0D/FFFFFF?text=GRADE+%26+SOUND';" alt="Post production" class="w-full h-full object-cover grayscale contrast-125 hover:scale-105 transition-transform duration-700">
+                </div>
+            </div>
+
+            <footer class="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-500">
+                <span>MOHDE.STUDIOS &mdash; BIRMINGHAM, UK</span>
+                <span>&copy; 2024&ndash;2026 MOHDE.STUDIOS</span>
+            </footer>
+        </section>
+
+    </main>
+
+    <!-- DEDICATED FOUNDER VIEW: M.O. BOLANLE -->
+    <section id="founder-view" aria-label="M.O. Bolanle" class="hidden relative min-h-screen overflow-hidden bg-pureBlack">
+        <!-- Full-Bleed Dark Ambient Video Background -->
+        <div class="fixed inset-0 z-0 pointer-events-none">
+            <video autoplay muted loop playsinline
+                   poster="https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=1400&q=80"
+                   class="w-full h-full object-cover opacity-95  contrast-125">
+                <source src="media/netflix.mp4" type="video/mp4">
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/50"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/70"></div>
+        </div>
+
+        <!-- Left-Aligned Founder Name & Short Story Underneath -->
+        <div class="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-12 pt-10 sm:pt-14 pb-24">
+            <div class="mb-12 sm:mb-16">
+                <button type="button" onclick="closeFounder()" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.2em] text-zinc-300 hover:text-sage transition-colors cursor-pointer">
+                    &larr; BACK TO STUDIO
+                </button>
+            </div>
+
+            <div class="max-w-2xl space-y-10">
+                <div class="space-y-3">
+                    <p class="text-[11px] sm:text-xs font-mono uppercase tracking-[0.26em] text-sage">FOUNDER &middot; FILMMAKER &middot; CINEMATOGRAPHER &middot; EDITOR</p>
+                    <h1 class="display-anton uppercase text-white" style="font-size: clamp(3.8rem, 10vw, 8.2rem);">
+                        M.O. <span class="text-sage">BOLANLE</span>
+                    </h1>
+                </div>
+
+                <!-- Short Story Underneath -->
+                <div class="pt-8 border-t border-white/15 space-y-5">
+                    <p class="text-base sm:text-lg text-zinc-200 leading-relaxed">
+                        Based in <span class="text-sage italic">Birmingham</span>, M.O. Bolanle founded <span class="text-white font-semibold">Mohde.studios</span> in <span class="text-white font-semibold">2024</span> with a focus on deliberate framing, natural rhythm, and cinema-grade post-production for brands, founders, and milestone events across the UK.
+                    </p>
+                    <div class="pt-3 flex flex-wrap gap-4">
+                        <button type="button" onclick="openEnquiry()" class="rounded-full bg-white text-black hover:bg-sage px-7 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition-colors cursor-pointer">
+                            WORK WITH MO &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECT PREVIEW MODAL -->
+   <div id="enquiry-modal" class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bg-cardDark border border-white/20 rounded-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">MOHDE.STUDIOS &middot; EMAIL ENQUIRY</p>
+                    <h3 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">START A PROJECT</h3>
+                </div>
+                <button type="button" onclick="closeEnquiry()" aria-label="Close Enquiry Modal" class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-white hover:text-black cursor-pointer shrink-0">&times;</button>
+            </div>
+
+            <!-- Progress Header -->
+            <div id="conv-header" class="space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.18em] text-zinc-400">
+                    <span id="conv-step-label">01 / 09</span>
+                    <div class="flex items-center gap-4">
+                        <button type="button" id="conv-back-btn" onclick="convBack()" class="hidden hover:text-white transition-colors cursor-pointer">&larr; BACK</button>
+                        <button type="button" id="conv-reset-btn" onclick="convReset()" class="hidden hover:text-[#B8D4C8] transition-colors cursor-pointer">RESET</button>
+                    </div>
+                </div>
+                <div class="w-full h-[2px] bg-white/10 rounded-full overflow-hidden">
+                    <div id="conv-progress-bar" class="h-full bg-[#B8D4C8] transition-all duration-500" style="width: 11%;"></div>
+                </div>
+            </div>
+
+            <!-- Active Single-Question Stage -->
+            <div id="conv-stage" class="min-h-[210px] flex flex-col justify-between"></div>
+
+            <!-- Email Confirmation & Copy Fallback -->
+            <div id="conv-done" class="hidden space-y-5 step-anim">
+                <div class="space-y-1.5">
+                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">SENT VIA EMAIL &rarr; HELLO@MOHDESTUDIOS.CO.UK</p>
+                    <h4 class="display-anton uppercase text-3xl text-white">BRIEF PREPARED</h4>
+                    <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                        Your email draft to <span class="text-white font-medium">hello@mohdestudios.co.uk</span> has been opened with all your selections. Use the button below to copy the full summary if needed.
+                    </p>
+                </div>
+                <div id="conv-summary-card" class="rounded-xl bg-pureBlack border border-white/10 p-4 text-xs text-zinc-300 space-y-1.5"></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                    <button type="button" onclick="convReset()" class="text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-400 hover:text-white cursor-pointer">NEW ENQUIRY</button>
+                    <button type="button" onclick="copyConvBrief()" class="rounded-full bg-[#B8D4C8] text-black hover:bg-white px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] transition-colors cursor-pointer">
+                        COPY BRIEF SUMMARY
+                    </button>
+                </div>
+                <p id="conv-copy-note" class="hidden text-[11px] font-mono uppercase tracking-[0.16em] text-[#B8D4C8] text-right">BRIEF COPIED TO CLIPBOARD</p>
+            </div>
+
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.16em] text-zinc-500">
+                <span>WE REPLY WITHIN 48 HOURS</span>
+                <span>EMAIL ONLY</span>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            'use strict';
+
+            // Configure Mo's Calendly booking URL here when ready
+            const CALENDLY_URL = 'https://calendly.com/treasureproxy/strategy-call?hide_event_type_details=1&hide_gdpr_banner=1&background_color=0d0d0d&text_color=ffffff&primary_color=b8d4c8';
+
+            const projects = [
+                {
+                    title: 'SEWN BY HAND',
+                    tag: 'BRAND FILMS • LONDON',
+                    desc: "Launch film and social content for a hair brand's new collection, from pre-production to final cut.",
+                    scope: 'Direction, Filming & Edit',
+                    loc: 'London, UK',
+                    img: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80',
+                    fb: 'https://placehold.co/800x600/0D0D0D/FFFFFF?text=SEWN+BY+HAND'
+                },
+                {
+                    title: 'REFORMER DAYS',
+                    tag: 'COMMERCIALS • STUDIO',
+                    desc: 'Social content for a reformer pilates studio, capturing the space, classes and instructors.',
+                    scope: 'Creative Direction & Reels',
+                    loc: 'Birmingham, UK',
+                    img: 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80',
+                    fb: 'https://placehold.co/800x600/0D0D0D/FFFFFF?text=REFORMER+DAYS'
+                },
+                {
+                    title: 'NAVY & GOLD',
+                    tag: 'FASHION & LIFESTYLE',
+                    desc: 'A fashion lifestyle film built around tailoring, detail shots and movement through the city.',
+                    scope: 'Cinematography & Grade',
+                    loc: 'Birmingham, UK',
+                    img: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+                    fb: 'https://placehold.co/800x600/0D0D0D/FFFFFF?text=NAVY+%26+GOLD'
+                },
+                {
+                    title: 'BABY SHOWER',
+                    tag: 'EVENTS & MILESTONES',
+                    desc: 'Milestone celebration filmed from the welcome sign and table styling to candid moments.',
+                    scope: 'Event Coverage & Edit',
+                    loc: 'Midlands, UK',
+                    img: 'https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=80',
+                    fb: 'https://placehold.co/800x600/0D0D0D/FFFFFF?text=BABY+SHOWER'
+                },
+                {
+                    title: 'HOSPITALITY & DINING',
+                    tag: 'CONTENT PRODUCTION',
+                    desc: 'Atmospheric culinary promo & chef table visual piece crafted for social and web.',
+                    scope: 'Production & Colour Grade',
+                    loc: 'Birmingham, UK',
+                    img: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=900&q=80',
+                    fb: 'https://placehold.co/800x600/0D0D0D/FFFFFF?text=HOSPITALITY+%26+DINING'
+                },
+                {
+                    title: 'CREATIVE CAMPAIGN',
+                    tag: 'CREATIVE DIRECTION',
+                    desc: 'End-to-end creative campaign blending studio lighting, sound design and sharp pacing.',
+                    scope: 'Concept, Filming & Post',
+                    loc: 'London & Birmingham',
+                    img: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=900&q=80',
+                    fb: 'https://placehold.co/800x600/0D0D0D/FFFFFF?text=CREATIVE+CAMPAIGN'
+                }
+            ];
+
+            const testimonials = [
+                {
+                    quote: 'MOH DELIVERED INTENTIONAL, CINEMATIC VISUALS THAT CAPTURED OUR COLLECTION EFFORTLESSLY. EVERY FRAME FELT CONSIDERED.',
+                    name: 'Amara Vance',
+                    role: 'Founder, Sewn by Hand',
+                    avatar: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=200&q=80'
+                },
+                {
+                    quote: 'WORKING WITH MOHDE.STUDIOS ELEVATED OUR ENTIRE STUDIO PRESENCE WITHOUT DISRUPTING A SINGLE SESSION.',
+                    name: 'Elena Brooks',
+                    role: 'Director, Reformer Days',
+                    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80'
+                },
+                {
+                    quote: 'THE PACING, DETAIL SHOTS, AND COLOUR GRADE ON OUR CAMPAIGN FILM WERE UNMATCHED. CLEAN EXECUTION START TO FINISH.',
+                    name: 'Tariq Mensah',
+                    role: 'Creative Lead, Navy & Gold',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80'
+                },
+                {
+                    quote: 'FROM THE TABLE STYLING TO THE QUIET CANDID MOMENTS, MOH FILMED OUR CELEBRATION WITH SO MUCH TASTE.',
+                    name: 'Chloe & Daniel',
+                    role: 'Private Event Client',
+                    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80'
+                }
+            ];
+
+            function renderFeatured() {
+                const grid = document.getElementById('featured-grid');
+                if (!grid) return;
+                grid.innerHTML = projects.map((p, i) => `
+                    <article onclick="openProject(${i})" data-project="true" class="group cursor-pointer flex flex-col">
+                        <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-cardDark border border-white/15">
+                            <img src="${p.img}" onerror="this.onerror=null;this.src='${p.fb}';" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+                            <span class="absolute bottom-4 left-4 display-anton uppercase text-2xl sm:text-3xl text-white">${p.title}</span>
+                        </div>
+                        <h3 class="mt-4 display-anton uppercase text-xl sm:text-2xl text-white group-hover:text-[#B8D4C8] transition-colors">${p.title}</h3>
+                        <p class="mt-1 text-xs sm:text-[13px] text-zinc-400 leading-relaxed">${p.desc}</p>
+                    </article>
+                `).join('');
+            }
+
+            function renderTestimonials() {
+                const track = document.getElementById('testimonials-track');
+                if (!track) return;
+                const half = (clone) => `<div class="flex shrink-0 items-stretch gap-5 pr-5" ${clone ? 'aria-hidden="true"' : ''}>` +
+                    testimonials.map(t => `
+                        <article class="w-[310px] sm:w-[360px] shrink-0 rounded-2xl border border-white/25 bg-cardDark p-6 sm:p-7 flex flex-col justify-between gap-6">
+                            <p class="display-anton uppercase text-lg sm:text-xl text-white leading-[1.16]">&ldquo;${t.quote}&rdquo;</p>
+                            <div class="flex items-center gap-3.5 pt-4 border-t border-white/10">
+                                <img src="${t.avatar}" onerror="this.onerror=null;this.src='https://placehold.co/80x80/18181B/FFFFFF?text=M';" alt="${t.name}" class="w-10 h-10 rounded-full object-cover grayscale contrast-125 border border-white/20 shrink-0">
+                                <div>
+                                    <p class="text-xs font-semibold text-white">${t.name}</p>
+                                    <p class="text-[11px] text-zinc-400">${t.role}</p>
+                                </div>
+                            </div>
+                        </article>
+                    `).join('') + `</div>`;
+                track.innerHTML = half(false) + half(true);
+            }
+
+            function initCursor() {
+                const cur = document.getElementById('cursor');
+                if (!cur) return;
+                let mx = -100, my = -100, cx = -100, cy = -100, active = false;
+                window.addEventListener('mousemove', (e) => {
+                    mx = e.clientX;
+                    my = e.clientY;
+                    active = Boolean(e.target.closest('[data-project="true"]'));
+                    cur.classList.toggle('active', active);
+                }, { passive: true });
+
+                (function loop() {
+                    cx += (mx - cx) * 0.18;
+                    cy += (my - cy) * 0.18;
+                    const off = active ? 44 : 7;
+                    cur.style.transform = `translate3d(${cx - off}px, ${cy - off}px, 0)`;
+                    requestAnimationFrame(loop);
+                })();
+            }
+
+            function initScrollAnimations() {
+                const strip = document.getElementById('hero-strip');
+                const r0 = document.getElementById('reel-0');
+                const r1 = document.getElementById('reel-1');
+                const r2 = document.getElementById('reel-2');
+                const portrait = document.getElementById('services-portrait');
+
+                let sOp = 0.06, sSc = 0.82, sY = 42, cSc = 0.65, sideSc = 1.18, pSc = 0.62;
+                const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+                const lerp = (a, b, t) => a + (b - a) * t;
+                const prog = (el) => {
+                    const rect = el.getBoundingClientRect();
+                    const vh = window.innerHeight || document.documentElement.clientHeight;
+                    return clamp((vh - rect.top) / (vh + rect.height), 0, 1);
+                };
+
+                (function tick() {
+                    if (strip && strip.offsetParent !== null) {
+                        const hp = prog(strip);
+                        const bloom = clamp((hp - 0.14) / 0.28, 0, 1);
+                        sOp = lerp(sOp, 0.06 + bloom * 0.94, 0.14);
+                        sSc = lerp(sSc, 0.82 + bloom * 0.18, 0.14);
+                        sY = lerp(sY, (1 - bloom) * 42, 0.14);
+                        strip.style.opacity = sOp.toFixed(3);
+                        strip.style.transform = `translate3d(0, ${sY.toFixed(1)}px, 0) scale(${sSc.toFixed(4)})`;
+
+                        const bell = Math.sin(hp * Math.PI);
+                        cSc = lerp(cSc, 0.65 + bell * 0.53, 0.14);
+                        sideSc = lerp(sideSc, 1.18 - bell * 0.46, 0.14);
+                        r0.style.transform = `scale(${sideSc.toFixed(4)})`;
+                        r1.style.transform = `scale(${cSc.toFixed(4)})`;
+                        r2.style.transform = `scale(${sideSc.toFixed(4)})`;
+                    }
+
+                    if (portrait && portrait.offsetParent !== null) {
+                        const sp = prog(portrait);
+                        pSc = lerp(pSc, 0.62 + Math.sin(sp * Math.PI) * 0.60, 0.14);
+                        portrait.style.transform = `scale(${pSc.toFixed(4)})`;
+                    }
+                    requestAnimationFrame(tick);
+                })();
+            }
+
+            function initReveals() {
+                document.querySelectorAll('.hero-reveal').forEach(el => {
+                    setTimeout(() => el.classList.add('revealed'), parseInt(el.dataset.delay || '0', 10));
+                });
+                const obs = new IntersectionObserver(entries => {
+                    entries.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in-view');
+                            obs.unobserve(e.target);
+                        }
+                    });
+                }, { threshold: 0.14 });
+                document.querySelectorAll('.observe-mask').forEach(el => obs.observe(el));
+            }
+
+            window.openFounder = function (e) {
+                if (e) e.preventDefault();
+                document.getElementById('studio-view').classList.add('hidden');
+                document.getElementById('founder-view').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            };
+
+            window.closeFounder = function (sectionId) {
+                document.getElementById('founder-view').classList.add('hidden');
+                document.getElementById('studio-view').classList.remove('hidden');
+                const target = document.getElementById(sectionId || 'about');
+                if (target) target.scrollIntoView({ behavior: sectionId ? 'smooth' : 'instant' });
+            };
+
+            window.goSection = function (e, id) {
+                if (!document.getElementById('founder-view').classList.contains('hidden')) {
+                    e.preventDefault();
+                    window.closeFounder(id);
+                }
+            };
+
+            window.openProject = function (i) {
+                const p = projects[i];
+                document.getElementById('modal-tag').textContent = p.tag;
+                document.getElementById('modal-title').textContent = p.title;
+                document.getElementById('modal-desc').textContent = p.desc;
+                document.getElementById('modal-scope').textContent = p.scope;
+                document.getElementById('modal-loc').textContent = p.loc;
+                const img = document.getElementById('modal-img');
+                img.src = p.img;
+                img.onerror = () => { img.src = p.fb; };
+                const m = document.getElementById('project-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+            };
+
+            window.closeProject = function () {
+                const m = document.getElementById('project-modal');
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            };
+
+            // =========================================================================
+            // CONVERSATIONAL ONE-QUESTION-AT-A-TIME ENQUIRY FLOW
+            // =========================================================================
+            const convData = {
+                name: '',
+                email: '',
+                shootType: '',
+                preferredDate: '',
+                timeNeeded: '',
+                location: '',
+                budget: '',
+                findUs: '',
+                nextOutcome: '',
+                callBooked: false,
+                details: ''
+            };
+
+            const shootTypeOpts = [
+                'Brand & commercial film',
+                'Content creation & reels',
+                'Social media retainer',
+                'Personal / individual shoot',
+                'Lifestyle film',
+                'Event coverage',
+                'Wedding film',
+                'Wedding content creation',
+                'Editing & colour grading only',
+                'Creative direction & campaign',
+                'Something else'
+            ];
+
+            const timeNeededOpts = [
+                '1–2 hours',
+                'Half day (3–4 hrs)',
+                'Full day (6–8 hrs)',
+                'Multi-day',
+                'Not sure yet'
+            ];
+
+            const budgetOpts = [
+                '£300–£600',
+                '£600–£1,200',
+                '£1,200–£2,500',
+                '£2,500+',
+                'Not sure yet'
+            ];
+
+            const findUsOpts = [
+                'Instagram',
+                'TikTok',
+                'Google search',
+                'Recommended by someone',
+                'Saw our work at an event',
+                'Other'
+            ];
+
+            const nextOutcomeOpts = [
+                'Just send me a quote',
+                'Book a discovery call',
+                'Both — a quote and a discovery call'
+            ];
+
+            let convStepIdx = 0;
+            let convAdvanceTimer = null;
+            let convFormattedBrief = '';
+
+            function needsCalendlyStep() {
+                return (
+                    convData.nextOutcome === 'Book a discovery call' ||
+                    convData.nextOutcome === 'Both — a quote and a discovery call'
+                );
+            }
+
+            function getConvSequence() {
+                const list = [
+                    'name',
+                    'email',
+                    'shootType',
+                    'preferredDate',
+                    'timeNeeded',
+                    'location',
+                    'budget',
+                    'findUs',
+                    'nextOutcome'
+                ];
+                if (needsCalendlyStep()) list.push('calendly');
+                list.push('details');
+                return list;
+            }
+
+            function esc(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function pillGroup(options, currentVal, key) {
+                return `<div class="flex flex-wrap gap-2.5 sm:gap-3">
+                    ${options.map(opt => {
+                        const active = currentVal === opt;
+                        const safeEncoded = encodeURIComponent(opt);
+                        return `<button type="button"
+                                        onclick="pickConvPill('${key}', decodeURIComponent('${safeEncoded}'))"
+                                        class="pill-opt ${active ? 'is-picked' : ''} rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm cursor-pointer">
+                                    ${esc(opt)}
+                                </button>`;
+                    }).join('')}
+                </div>`;
+            }
+
+            function renderConvStep() {
+                const seq = getConvSequence();
+                if (convStepIdx >= seq.length) convStepIdx = seq.length - 1;
+                const step = seq[convStepIdx];
+                const total = seq.length;
+
+                document.getElementById('conv-header').classList.remove('hidden');
+                document.getElementById('conv-stage').classList.remove('hidden');
+                document.getElementById('conv-done').classList.add('hidden');
+
+                document.getElementById('conv-step-label').textContent =
+                    `${String(convStepIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+                document.getElementById('conv-progress-bar').style.width =
+                    `${(((convStepIdx + 1) / total) * 100).toFixed(1)}%`;
+
+                document.getElementById('conv-back-btn').classList.toggle('hidden', convStepIdx === 0);
+                document.getElementById('conv-reset-btn').classList.toggle('hidden', convStepIdx === 0);
+
+                let html = '';
+
+                if (step === 'name') {
+                    html = `
+                        <form onsubmit="submitConvName(event)" class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">NAME</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">WHAT IS YOUR NAME?</h4>
+                            </div>
+                            <input id="c-name" type="text" required value="${esc(convData.name)}"
+                                   placeholder="Your name"
+                                   class="w-full rounded-xl bg-pureBlack border border-white/20 px-4 py-3.5 text-sm sm:text-base text-white placeholder-zinc-600 focus:outline-none focus:border-[#B8D4C8]">
+                            <div class="flex justify-end">
+                                <button type="submit" class="rounded-full bg-white text-black hover:bg-[#B8D4C8] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer">
+                                    CONTINUE &rarr;
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                } else if (step === 'email') {
+                    html = `
+                        <form onsubmit="submitConvEmail(event)" class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">EMAIL</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">WHERE SHOULD WE EMAIL YOU?</h4>
+                            </div>
+                            <input id="c-email" type="email" required value="${esc(convData.email)}"
+                                   placeholder="you@example.com"
+                                   class="w-full rounded-xl bg-pureBlack border border-white/20 px-4 py-3.5 text-sm sm:text-base text-white placeholder-zinc-600 focus:outline-none focus:border-[#B8D4C8]">
+                            <div class="flex justify-end">
+                                <button type="submit" class="rounded-full bg-white text-black hover:bg-[#B8D4C8] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer">
+                                    CONTINUE &rarr;
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                } else if (step === 'shootType') {
+                    html = `
+                        <div class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">TYPE OF SHOOT</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">SELECT A SERVICE</h4>
+                            </div>
+                            ${pillGroup(shootTypeOpts, convData.shootType, 'shootType')}
+                        </div>
+                    `;
+                } else if (step === 'preferredDate') {
+                    const flexiblePicked = convData.preferredDate === 'Flexible / Not sure yet';
+                    const rawDate = flexiblePicked ? '' : convData.preferredDate;
+                    html = `
+                        <form onsubmit="submitConvDate(event)" class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">PREFERRED DATE</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">WHEN WOULD YOU LIKE TO START?</h4>
+                            </div>
+                            <input id="c-date" type="date" value="${esc(rawDate)}"
+                                   class="w-full rounded-xl bg-pureBlack border border-white/20 px-4 py-3.5 text-sm sm:text-base text-white focus:outline-none focus:border-[#B8D4C8]">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <button type="button" onclick="pickFlexibleDate()"
+                                        class="pill-opt ${flexiblePicked ? 'is-picked' : ''} rounded-full px-4 py-2 text-xs cursor-pointer">
+                                    Flexible / Not sure yet
+                                </button>
+                                <button type="submit" class="rounded-full bg-white text-black hover:bg-[#B8D4C8] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer">
+                                    CONTINUE &rarr;
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                } else if (step === 'timeNeeded') {
+                    html = `
+                        <div class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">TIME NEEDED</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">HOW LONG DO YOU NEED?</h4>
+                            </div>
+                            ${pillGroup(timeNeededOpts, convData.timeNeeded, 'timeNeeded')}
+                        </div>
+                    `;
+                } else if (step === 'location') {
+                    html = `
+                        <form onsubmit="submitConvLocation(event)" class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">LOCATION / AREA</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">WHERE IS THE SHOOT?</h4>
+                            </div>
+                            <input id="c-loc" type="text" value="${esc(convData.location)}"
+                                   placeholder="e.g. Birmingham city centre"
+                                   class="w-full rounded-xl bg-pureBlack border border-white/20 px-4 py-3.5 text-sm sm:text-base text-white placeholder-zinc-600 focus:outline-none focus:border-[#B8D4C8]">
+                            <div class="flex items-center justify-between gap-3">
+                                <button type="button" onclick="skipConvLocation()" class="text-xs font-mono uppercase tracking-[0.16em] text-zinc-400 hover:text-white cursor-pointer">
+                                    SKIP &rarr;
+                                </button>
+                                <button type="submit" class="rounded-full bg-white text-black hover:bg-[#B8D4C8] px-7 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer">
+                                    CONTINUE &rarr;
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                } else if (step === 'budget') {
+                    html = `
+                        <div class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">BUDGET (OPTIONAL)</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">SELECT A BUDGET RANGE</h4>
+                            </div>
+                            ${pillGroup(budgetOpts, convData.budget, 'budget')}
+                        </div>
+                    `;
+                } else if (step === 'findUs') {
+                    html = `
+                        <div class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">HOW DID YOU FIND US?</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">WHERE DID YOU HEAR ABOUT US?</h4>
+                            </div>
+                            ${pillGroup(findUsOpts, convData.findUs, 'findUs')}
+                        </div>
+                    `;
+                } else if (step === 'nextOutcome') {
+                    html = `
+                        <div class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">WHAT WOULD YOU LIKE NEXT?</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">CHOOSE YOUR NEXT STEP</h4>
+                            </div>
+                            ${pillGroup(nextOutcomeOpts, convData.nextOutcome, 'nextOutcome')}
+                        </div>
+                    `;
+                } else if (step === 'calendly') {
+                    html = `
+                        <div class="step-anim space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">DISCOVERY CALL</p>
+                                    <h4 class="display-anton uppercase text-3xl text-white mt-0.5">PICK A TIME WITH MOH</h4>
+                                </div>
+                                <span id="cal-badge" class="rounded-full border ${convData.callBooked ? 'border-[#B8D4C8] bg-[#B8D4C8] text-black' : 'border-white/20 text-zinc-400'} px-3 py-1 text-[10px] font-mono uppercase tracking-[0.14em]">
+                                    ${convData.callBooked ? 'SLOT SELECTED' : 'SELECT TIME BELOW'}
+                                </span>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-white/15 bg-pureBlack">
+                                <div id="calendly-widget-mount" style="min-width:260px;height:460px;"></div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="convNext()" class="rounded-full bg-white text-black hover:bg-[#B8D4C8] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer">
+                                    CONTINUE TO NOTES &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (step === 'details') {
+                    html = `
+                        <form onsubmit="submitConvFinal(event)" class="step-anim space-y-5">
+                            <div>
+                                <p class="text-[11px] font-mono uppercase tracking-[0.2em] text-[#B8D4C8]">TELL US MORE</p>
+                                <h4 class="display-anton uppercase text-3xl sm:text-4xl text-white mt-1">ANYTHING ELSE IN MIND?</h4>
+                            </div>
+                            <textarea id="c-details" rows="4" required
+                                      placeholder="What's the project, what's it for, and anything you've got in mind."
+                                      class="w-full rounded-xl bg-pureBlack border border-white/20 px-4 py-3 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#B8D4C8]">${esc(convData.details)}</textarea>
+                            <div class="flex justify-end">
+                                <button type="submit" class="rounded-full bg-white text-black hover:bg-[#B8D4C8] px-7 py-3 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer">
+                                    SEND ENQUIRY VIA EMAIL &rarr;
+                                </button>
+                            </div>
+                        </form>
+                    `;
+                }
+
+                document.getElementById('conv-stage').innerHTML = html;
+
+                if (step === 'name') document.getElementById('c-name')?.focus({ preventScroll: true });
+                else if (step === 'email') document.getElementById('c-email')?.focus({ preventScroll: true });
+                else if (step === 'location') document.getElementById('c-loc')?.focus({ preventScroll: true });
+                else if (step === 'details') document.getElementById('c-details')?.focus({ preventScroll: true });
+                else if (step === 'calendly') mountConvCalendly();
+            }
+
+            function mountConvCalendly() {
+                const mount = document.getElementById('calendly-widget-mount');
+                if (!mount) return;
+                mount.innerHTML = '';
+                if (window.Calendly && typeof window.Calendly.initInlineWidget === 'function') {
+                    window.Calendly.initInlineWidget({
+                        url: CALENDLY_URL,
+                        parentElement: mount,
+                        prefill: { name: convData.name, email: convData.email }
+                    });
+                } else {
+                    const iframe = document.createElement('iframe');
+                    iframe.src = CALENDLY_URL;
+                    iframe.width = '100%';
+                    iframe.height = '460';
+                    iframe.frameBorder = '0';
+                    iframe.title = 'Calendly Discovery Call Scheduler';
+                    mount.appendChild(iframe);
+                }
+            }
+
+            window.addEventListener('message', (e) => {
+                if (e.data && typeof e.data === 'object' && e.data.event === 'calendly.event_scheduled') {
+                    convData.callBooked = true;
+                    const badge = document.getElementById('cal-badge');
+                    if (badge) {
+                        badge.textContent = 'SLOT SELECTED';
+                        badge.className = 'rounded-full border border-[#B8D4C8] bg-[#B8D4C8] text-black px-3 py-1 text-[10px] font-mono uppercase tracking-[0.14em]';
+                    }
+                }
+            });
+
+            window.openEnquiry = function () {
+                const m = document.getElementById('enquiry-modal');
+                m.classList.remove('hidden');
+                m.classList.add('flex');
+                renderConvStep();
+            };
+
+            window.closeEnquiry = function () {
+                if (convAdvanceTimer) clearTimeout(convAdvanceTimer);
+                const m = document.getElementById('enquiry-modal');
+                m.classList.add('hidden');
+                m.classList.remove('flex');
+            };
+
+            window.pickConvPill = function (key, val) {
+                convData[key] = val;
+                if (key === 'nextOutcome' && !needsCalendlyStep()) {
+                    convData.callBooked = false;
+                }
+                renderConvStep();
+                if (convAdvanceTimer) clearTimeout(convAdvanceTimer);
+                convAdvanceTimer = setTimeout(() => {
+                    window.convNext();
+                }, 200);
+            };
+
+            window.submitConvName = function (e) {
+                e.preventDefault();
+                convData.name = document.getElementById('c-name').value.trim();
+                window.convNext();
+            };
+
+            window.submitConvEmail = function (e) {
+                e.preventDefault();
+                convData.email = document.getElementById('c-email').value.trim();
+                window.convNext();
+            };
+
+            window.submitConvDate = function (e) {
+                e.preventDefault();
+                convData.preferredDate = document.getElementById('c-date').value || 'Flexible / Not sure yet';
+                window.convNext();
+            };
+
+            window.pickFlexibleDate = function () {
+                convData.preferredDate = 'Flexible / Not sure yet';
+                renderConvStep();
+                if (convAdvanceTimer) clearTimeout(convAdvanceTimer);
+                convAdvanceTimer = setTimeout(() => window.convNext(), 200);
+            };
+
+            window.submitConvLocation = function (e) {
+                e.preventDefault();
+                convData.location = document.getElementById('c-loc').value.trim() || 'Not specified';
+                window.convNext();
+            };
+
+            window.skipConvLocation = function () {
+                convData.location = 'Not specified';
+                window.convNext();
+            };
+
+            window.convNext = function () {
+                const seq = getConvSequence();
+                if (convStepIdx < seq.length - 1) {
+                    convStepIdx++;
+                    renderConvStep();
+                }
+            };
+
+            window.convBack = function () {
+                if (convAdvanceTimer) clearTimeout(convAdvanceTimer);
+                if (convStepIdx > 0) {
+                    convStepIdx--;
+                    renderConvStep();
+                }
+            };
+
+            window.convReset = function () {
+                if (convAdvanceTimer) clearTimeout(convAdvanceTimer);
+                Object.assign(convData, {
+                    name: '',
+                    email: '',
+                    shootType: '',
+                    preferredDate: '',
+                    timeNeeded: '',
+                    location: '',
+                    budget: '',
+                    findUs: '',
+                    nextOutcome: '',
+                    callBooked: false,
+                    details: ''
+                });
+                convStepIdx = 0;
+                renderConvStep();
+            };
+
+            window.submitConvFinal = function (e) {
+                e.preventDefault();
+                convData.details = document.getElementById('c-details').value.trim();
+
+                const callStatus = needsCalendlyStep()
+                    ? (convData.callBooked ? 'Booked via Calendly' : 'Requested via Calendly step')
+                    : 'Not requested';
+
+                const pairs = [
+                    ['NAME', convData.name],
+                    ['EMAIL', convData.email],
+                    ['TYPE OF SHOOT', convData.shootType || 'Not selected'],
+                    ['PREFERRED DATE', convData.preferredDate || 'Flexible / Not sure yet'],
+                    ['TIME NEEDED', convData.timeNeeded || 'Not selected'],
+                    ['LOCATION / AREA', convData.location || 'Not specified'],
+                    ['BUDGET', convData.budget || 'Not selected'],
+                    ['HOW DID YOU FIND US?', convData.findUs || 'Not selected'],
+                    ['WHAT WOULD YOU LIKE NEXT?', convData.nextOutcome || 'Just send me a quote'],
+                    ['DISCOVERY CALL', callStatus]
+                ];
+
+                convFormattedBrief = [
+                    'MOHDE.STUDIOS — NEW ENQUIRY',
+                    '----------------------------',
+                    ...pairs.map(([k, v]) => `${k}: ${v}`),
+                    '',
+                    'TELL US MORE:',
+                    convData.details
+                ].join('\n');
+
+                const subj = encodeURIComponent(`Mohde.studios Enquiry — ${convData.shootType || 'Project'} (${convData.name})`);
+                const body = encodeURIComponent(convFormattedBrief);
+                window.location.href = `mailto:hello@mohdestudios.co.uk?subject=${subj}&body=${body}`;
+
+                document.getElementById('conv-header').classList.add('hidden');
+                document.getElementById('conv-stage').classList.add('hidden');
+                document.getElementById('conv-copy-note').classList.add('hidden');
+
+                document.getElementById('conv-summary-card').innerHTML = pairs.map(([k, v]) => `
+                    <div class="flex flex-col sm:flex-row sm:justify-between gap-0.5 border-b border-white/5 pb-1 last:border-b-0">
+                        <span class="text-zinc-500 font-mono text-[10px] uppercase">${esc(k)}</span>
+                        <span class="text-white font-medium">${esc(v)}</span>
+                    </div>
+                `).join('') + `
+                    <div class="pt-1.5 border-t border-white/10">
+                        <span class="block text-zinc-500 font-mono text-[10px] uppercase mb-0.5">TELL US MORE</span>
+                        <p class="text-zinc-200 leading-relaxed">${esc(convData.details)}</p>
+                    </div>
+                `;
+                document.getElementById('conv-done').classList.remove('hidden');
+            };
+
+            window.copyConvBrief = function () {
+                if (!convFormattedBrief) return;
+                const ta = document.createElement('textarea');
+                ta.value = convFormattedBrief;
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {}
+                document.body.removeChild(ta);
+
+                const note = document.getElementById('conv-copy-note');
+                if (note) {
+                    note.classList.remove('hidden');
+                    setTimeout(() => note.classList.add('hidden'), 2500);
+                }
+            };
+
+            window.copyEmail = function () {
+                const inp = document.createElement('input');
+                inp.value = 'HELLO@MOHDESTUDIOS.CO.UK';
+                document.body.appendChild(inp);
+                inp.select();
+                try {
+                    document.execCommand('copy');
+                } catch (err) {}
+                document.body.removeChild(inp);
+
+                const t = document.getElementById('copy-toast');
+                if (t) {
+                    t.classList.remove('opacity-0');
+                    setTimeout(() => t.classList.add('opacity-0'), 2200);
+                }
+            };
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    window.closeProject();
+                    window.closeEnquiry();
+                }
+            });
+
+            window.addEventListener('DOMContentLoaded', () => {
+                renderFeatured();
+                renderTestimonials();
+                initCursor();
+                initScrollAnimations();
+                initReveals();
+            });
+        })();
+    </script>
+</body>
+</html>
